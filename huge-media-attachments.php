@@ -16,15 +16,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HMA_VERSION', '0.2.0' );
-define( 'HMA_PLUGIN_FILE', __FILE__ );
-define( 'HMA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'HUGE_MEDIA_ATTACHMENTS_VERSION', '0.2.0' );
+define( 'HUGE_MEDIA_ATTACHMENTS_PLUGIN_FILE', __FILE__ );
+define( 'HUGE_MEDIA_ATTACHMENTS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
-require_once HMA_PLUGIN_DIR . 'includes/class-hma-scanner.php';
-require_once HMA_PLUGIN_DIR . 'includes/class-hma-plugin.php';
+require_once HUGE_MEDIA_ATTACHMENTS_PLUGIN_DIR . 'includes/class-hma-scanner.php';
+require_once HUGE_MEDIA_ATTACHMENTS_PLUGIN_DIR . 'includes/class-hma-plugin.php';
 
 register_deactivation_hook(
-	HMA_PLUGIN_FILE,
+	HUGE_MEDIA_ATTACHMENTS_PLUGIN_FILE,
 	static function (): void {
 		HugeMediaAttachments\Plugin::deactivate();
 	}
