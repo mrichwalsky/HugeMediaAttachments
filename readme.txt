@@ -1,4 +1,4 @@
-=== Huge Media Attachments ===
+=== OctoSize Media Scanner ===
 Contributors: gasmark8
 Tags: media, attachments, filesize, admin
 Requires at least: 6.1
@@ -8,14 +8,14 @@ Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Find and manage large media files by scanning WordPress attachments and sorting by file size.
+Find oversized images, large uploads, and heavy media in your WordPress media library. 
 
 == Description ==
-Huge Media Attachments helps site owners find oversized files in the Media Library quickly.
+OctoSize Media Scanner helps site owners find oversized images, large uploads, and other heavy media library files quickly.
 
 Features:
 
-* Adds Media > Huge Media Attachments in wp-admin
+* Adds Media > OctoSize Media Scanner in wp-admin
 * Scans attachment file sizes from the uploads directory
 * Sorts largest files first by default
 * Supports sorting by size, title, type, or path
@@ -38,9 +38,9 @@ Security notes:
 * File reads are restricted to uploads-based attachment paths
 
 == Installation ==
-1. Upload the plugin to `/wp-content/plugins/huge-media-attachments/`.
+1. Upload the plugin to `/wp-content/plugins/octosize-media-scanner/`.
 2. Activate through the Plugins screen.
-3. Open Media > Huge Media Attachments.
+3. Open Media > OctoSize Media Scanner.
 
 == Frequently Asked Questions ==
 

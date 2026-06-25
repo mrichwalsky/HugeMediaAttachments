@@ -9,8 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Scanner {
-	private const TRANSIENT_KEY = 'hma_scan_results_v1';
-	private const LOCK_KEY = 'hma_scan_lock_v1';
+	private const TRANSIENT_KEY = 'osms_scan_results_v1';
+	private const LOCK_KEY = 'osms_scan_lock_v1';
 	private const DEFAULT_CACHE_TTL = 300;
 	private const LOCK_TTL = 120;
 

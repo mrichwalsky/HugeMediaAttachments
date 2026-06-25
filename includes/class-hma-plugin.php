@@ -9,13 +9,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Plugin {
-	private const PAGE_SLUG = 'huge-media-attachments';
-	private const RESCAN_ACTION = 'hma_rescan_now';
-	private const RESCAN_NONCE = 'hma_rescan_nonce';
-	private const SETTINGS_ACTION = 'hma_save_settings';
-	private const SETTINGS_NONCE = 'hma_settings_nonce';
-	private const SETTINGS_OPTION = 'hma_settings';
-	private const CRON_HOOK = 'hma_nightly_scan';
+	private const PAGE_SLUG = 'octosize-media-scanner';
+	private const RESCAN_ACTION = 'osms_rescan_now';
+	private const RESCAN_NONCE = 'osms_rescan_nonce';
+	private const SETTINGS_ACTION = 'osms_save_settings';
+	private const SETTINGS_NONCE = 'osms_settings_nonce';
+	private const SETTINGS_OPTION = 'osms_settings';
+	private const CRON_HOOK = 'osms_nightly_scan';
 	private const PER_PAGE = 50;
 
 	public static function init(): void {
@@ -64,8 +64,8 @@ final class Plugin {
 
 	public static function register_menu(): void {
 		add_media_page(
-			esc_html__( 'Huge Media Attachments', 'huge-media-attachments' ),
-			esc_html__( 'Huge Media Attachments', 'huge-media-attachments' ),
+			esc_html__( 'OctoSize Media Scanner', 'octosize-media-scanner' ),
+			esc_html__( 'OctoSize Media Scanner', 'octosize-media-scanner' ),
 			'upload_files',
 			self::PAGE_SLUG,
 			array( self::class, 'render_admin_page' )
@@ -74,7 +74,7 @@ final class Plugin {
 
 	public static function render_admin_page(): void {
 		if ( ! current_user_can( 'upload_files' ) ) {
-			wp_die( esc_html__( 'You do not have permission to view this page.', 'huge-media-attachments' ) );
+			wp_die( esc_html__( 'You do not have permission to view this page.', 'octosize-media-scanner' ) );
 		}
 
 		$settings_saved = self::handle_settings_request();
@@ -106,19 +106,19 @@ final class Plugin {
 		$max_filter_mb = self::get_max_filter_size_mb( $rows );
 		?>
 		<div style="background:#ffe8a3;padding:24px 20px;margin:-10px 0 0 -20px;width:calc(100% + 40px);box-sizing:border-box;">
-			<h1 style="margin:4px 0 0;color:#210b2c;font-weight:700;"><?php echo esc_html__( 'Huge Media Attachments', 'huge-media-attachments' ); ?></h1>
+			<h1 style="margin:4px 0 0;color:#210b2c;font-weight:700;"><?php echo esc_html__( 'OctoSize Media Scanner', 'octosize-media-scanner' ); ?></h1>
 		</div>
 		<div class="wrap">
 			<div style="padding:0 4px;">
 			<?php if ( $is_stale ) : ?>
-				<div class="notice notice-warning inline"><p><?php echo esc_html__( 'A scan is already running. Showing cached results.', 'huge-media-attachments' ); ?></p></div>
+				<div class="notice notice-warning inline"><p><?php echo esc_html__( 'A scan is already running. Showing cached results.', 'octosize-media-scanner' ); ?></p></div>
 			<?php endif; ?>
 
 			<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
 				<form method="post" action="" style="margin:0;">
 					<?php wp_nonce_field( self::RESCAN_ACTION, self::RESCAN_NONCE ); ?>
-					<input type="hidden" name="hma_action" value="rescan" />
-					<?php submit_button( esc_html__( 'Rescan Now', 'huge-media-attachments' ), 'secondary', 'submit', false ); ?>
+					<input type="hidden" name="osms_action" value="rescan" />
+					<?php submit_button( esc_html__( 'Rescan Now', 'octosize-media-scanner' ), 'secondary', 'submit', false ); ?>
 				</form>
 				<?php if ( $last_scan > 0 ) : ?>
 					<p style="margin:0;">
@@ -126,7 +126,7 @@ final class Plugin {
 						echo esc_html(
 							sprintf(
 								/* translators: %s: relative scan time */
-								__( 'Last scan: %s ago', 'huge-media-attachments' ),
+								__( 'Last scan: %s ago', 'octosize-media-scanner' ),
 								human_time_diff( $last_scan, current_time( 'timestamp' ) )
 							)
 						);
@@ -137,17 +137,17 @@ final class Plugin {
 
 			<form method="get" action="" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>" />
-				<label for="hma_search"><?php echo esc_html__( 'Search', 'huge-media-attachments' ); ?></label>
-				<input type="search" id="hma_search" name="hma_search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php echo esc_attr__( 'Filename, title, or type', 'huge-media-attachments' ); ?>" />
-				<label for="hma_min_mb"><?php echo esc_html__( 'Min size', 'huge-media-attachments' ); ?></label>
-				<select id="hma_min_mb" name="hma_min_mb">
+				<label for="osms_search"><?php echo esc_html__( 'Search', 'octosize-media-scanner' ); ?></label>
+				<input type="search" id="osms_search" name="osms_search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php echo esc_attr__( 'Filename, title, or type', 'octosize-media-scanner' ); ?>" />
+				<label for="osms_min_mb"><?php echo esc_html__( 'Min size', 'octosize-media-scanner' ); ?></label>
+				<select id="osms_min_mb" name="osms_min_mb">
 					<?php foreach ( self::get_size_filter_options( $max_filter_mb ) as $option_mb ) : ?>
 						<option value="<?php echo esc_attr( (string) $option_mb ); ?>" <?php selected( $min_size_mb, $option_mb ); ?>>
 							<?php
 							echo esc_html(
 								sprintf(
 									/* translators: %d: minimum file size in megabytes */
-									__( '%d MB+', 'huge-media-attachments' ),
+									__( '%d MB+', 'octosize-media-scanner' ),
 									$option_mb
 								)
 							);
@@ -155,9 +155,9 @@ final class Plugin {
 						</option>
 					<?php endforeach; ?>
 				</select>
-				<input type="hidden" name="hma_sort" value="<?php echo esc_attr( $sort ); ?>" />
-				<input type="hidden" name="hma_order" value="<?php echo esc_attr( $order ); ?>" />
-				<?php submit_button( esc_html__( 'Apply Filters', 'huge-media-attachments' ), 'secondary', '', false ); ?>
+				<input type="hidden" name="osms_sort" value="<?php echo esc_attr( $sort ); ?>" />
+				<input type="hidden" name="osms_order" value="<?php echo esc_attr( $order ); ?>" />
+				<?php submit_button( esc_html__( 'Apply Filters', 'octosize-media-scanner' ), 'secondary', '', false ); ?>
 			</form>
 
 			<p>
@@ -165,7 +165,7 @@ final class Plugin {
 				echo esc_html(
 					sprintf(
 						/* translators: %d: number of matching attachments */
-						__( 'Showing %d matching attachments.', 'huge-media-attachments' ),
+						__( 'Showing %d matching attachments.', 'octosize-media-scanner' ),
 						$total_rows
 					)
 				);
@@ -177,16 +177,16 @@ final class Plugin {
 			<table class="widefat fixed striped">
 				<thead>
 					<tr>
-						<th><?php echo wp_kses_post( self::render_sort_link( __( 'Size', 'huge-media-attachments' ), 'size_bytes', $sort, $order, $search, $min_size_mb ) ); ?></th>
-						<th><?php echo wp_kses_post( self::render_sort_link( __( 'Title', 'huge-media-attachments' ), 'title', $sort, $order, $search, $min_size_mb ) ); ?></th>
-						<th><?php echo wp_kses_post( self::render_sort_link( __( 'Type', 'huge-media-attachments' ), 'mime_type', $sort, $order, $search, $min_size_mb ) ); ?></th>
-						<th><?php echo wp_kses_post( self::render_sort_link( __( 'Path', 'huge-media-attachments' ), 'path', $sort, $order, $search, $min_size_mb ) ); ?></th>
-						<th><?php echo esc_html__( 'Actions', 'huge-media-attachments' ); ?></th>
+						<th><?php echo wp_kses_post( self::render_sort_link( __( 'Size', 'octosize-media-scanner' ), 'size_bytes', $sort, $order, $search, $min_size_mb ) ); ?></th>
+						<th><?php echo wp_kses_post( self::render_sort_link( __( 'Title', 'octosize-media-scanner' ), 'title', $sort, $order, $search, $min_size_mb ) ); ?></th>
+						<th><?php echo wp_kses_post( self::render_sort_link( __( 'Type', 'octosize-media-scanner' ), 'mime_type', $sort, $order, $search, $min_size_mb ) ); ?></th>
+						<th><?php echo wp_kses_post( self::render_sort_link( __( 'Path', 'octosize-media-scanner' ), 'path', $sort, $order, $search, $min_size_mb ) ); ?></th>
+						<th><?php echo esc_html__( 'Actions', 'octosize-media-scanner' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if ( empty( $page_rows ) ) : ?>
-						<tr><td colspan="5"><?php echo esc_html__( 'No attachments found.', 'huge-media-attachments' ); ?></td></tr>
+						<tr><td colspan="5"><?php echo esc_html__( 'No attachments found.', 'octosize-media-scanner' ); ?></td></tr>
 					<?php else : ?>
 						<?php foreach ( $page_rows as $row ) : ?>
 							<tr>
@@ -196,10 +196,10 @@ final class Plugin {
 								<td><code><?php echo esc_html( (string) $row['path'] ); ?></code></td>
 								<td>
 									<?php if ( ! empty( $row['edit_link'] ) ) : ?>
-										<a href="<?php echo esc_url( (string) $row['edit_link'] ); ?>"><?php echo esc_html__( 'Edit', 'huge-media-attachments' ); ?></a>
+										<a href="<?php echo esc_url( (string) $row['edit_link'] ); ?>"><?php echo esc_html__( 'Edit', 'octosize-media-scanner' ); ?></a>
 									<?php endif; ?>
 									<?php if ( ! empty( $row['view_link'] ) ) : ?>
-										 | <a href="<?php echo esc_url( (string) $row['view_link'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'View', 'huge-media-attachments' ); ?></a>
+										 | <a href="<?php echo esc_url( (string) $row['view_link'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'View', 'octosize-media-scanner' ); ?></a>
 									<?php endif; ?>
 								</td>
 							</tr>
@@ -211,18 +211,18 @@ final class Plugin {
 			<?php self::render_pagination( $current_page, $total_pages, $search, $min_size_mb, $sort, $order ); ?>
 
 			<hr />
-			<h2><?php echo esc_html__( 'Nightly Scan Settings', 'huge-media-attachments' ); ?></h2>
-			<p><?php echo esc_html__( 'Enable a nightly WP-Cron scan to keep results fresh. Cache lifetime switches to 24 hours when enabled.', 'huge-media-attachments' ); ?></p>
+			<h2><?php echo esc_html__( 'Nightly Scan Settings', 'octosize-media-scanner' ); ?></h2>
+			<p><?php echo esc_html__( 'Enable a nightly WP-Cron scan to keep results fresh. Cache lifetime switches to 24 hours when enabled.', 'octosize-media-scanner' ); ?></p>
 			<form method="post" action="">
 				<?php wp_nonce_field( self::SETTINGS_ACTION, self::SETTINGS_NONCE ); ?>
-				<input type="hidden" name="hma_action" value="save_settings" />
+				<input type="hidden" name="osms_action" value="save_settings" />
 				<label>
-					<input type="checkbox" name="hma_nightly_enabled" value="1" <?php checked( ! empty( $settings['nightly_enabled'] ) ); ?> />
-					<?php echo esc_html__( 'Enable nightly scan', 'huge-media-attachments' ); ?>
+					<input type="checkbox" name="osms_nightly_enabled" value="1" <?php checked( ! empty( $settings['nightly_enabled'] ) ); ?> />
+					<?php echo esc_html__( 'Enable nightly scan', 'octosize-media-scanner' ); ?>
 				</label>
 				<p>
-					<label for="hma_nightly_hour"><?php echo esc_html__( 'Scan hour (site local time)', 'huge-media-attachments' ); ?></label>
-					<select id="hma_nightly_hour" name="hma_nightly_hour">
+					<label for="osms_nightly_hour"><?php echo esc_html__( 'Scan hour (site local time)', 'octosize-media-scanner' ); ?></label>
+					<select id="osms_nightly_hour" name="osms_nightly_hour">
 						<?php for ( $hour = 0; $hour < 24; $hour++ ) : ?>
 							<option value="<?php echo esc_attr( (string) $hour ); ?>" <?php selected( (int) $settings['nightly_hour'], $hour ); ?>>
 								<?php echo esc_html( sprintf( '%02d:00', $hour ) ); ?>
@@ -230,11 +230,11 @@ final class Plugin {
 						<?php endfor; ?>
 					</select>
 				</p>
-				<?php submit_button( esc_html__( 'Save Nightly Settings', 'huge-media-attachments' ), 'primary', 'submit', false ); ?>
+				<?php submit_button( esc_html__( 'Save Nightly Settings', 'octosize-media-scanner' ), 'primary', 'submit', false ); ?>
 			</form>
 			<hr />
 			<p>
-				<a href="https://gasmark8.com" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Built by Gas Mark 8', 'huge-media-attachments' ); ?></a>
+				<a href="https://gasmark8.com" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Built by Gas Mark 8', 'octosize-media-scanner' ); ?></a>
 			</p>
 			</div>
 		</div>
@@ -250,7 +250,7 @@ final class Plugin {
 		if ( 'POST' !== $request_method ) {
 			return false;
 		}
-		$action = isset( $_POST['hma_action'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['hma_action'] ) ) : '';
+		$action = isset( $_POST['osms_action'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['osms_action'] ) ) : '';
 		if ( 'rescan' !== $action ) {
 			return false;
 		}
@@ -266,7 +266,7 @@ final class Plugin {
 		if ( 'POST' !== $request_method ) {
 			return false;
 		}
-		$action = isset( $_POST['hma_action'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['hma_action'] ) ) : '';
+		$action = isset( $_POST['osms_action'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['osms_action'] ) ) : '';
 		if ( 'save_settings' !== $action ) {
 			return false;
 		}
@@ -278,9 +278,9 @@ final class Plugin {
 			return false;
 		}
 
-		$enabled_raw = isset( $_POST['hma_nightly_enabled'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['hma_nightly_enabled'] ) ) : '';
+		$enabled_raw = isset( $_POST['osms_nightly_enabled'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['osms_nightly_enabled'] ) ) : '';
 		$enabled = '1' === $enabled_raw;
-		$hour = isset( $_POST['hma_nightly_hour'] ) ? absint( wp_unslash( (string) $_POST['hma_nightly_hour'] ) ) : 2;
+		$hour = isset( $_POST['osms_nightly_hour'] ) ? absint( wp_unslash( (string) $_POST['osms_nightly_hour'] ) ) : 2;
 		$hour = max( 0, min( 23, $hour ) );
 
 		update_option(
@@ -331,32 +331,32 @@ final class Plugin {
 
 	private static function get_current_page(): int {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$page = isset( $_GET['hma_paged'] ) ? absint( wp_unslash( (string) $_GET['hma_paged'] ) ) : 1;
+		$page = isset( $_GET['osms_paged'] ) ? absint( wp_unslash( (string) $_GET['osms_paged'] ) ) : 1;
 		return max( 1, $page );
 	}
 
 	private static function get_search_term(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$search = isset( $_GET['hma_search'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['hma_search'] ) ) : '';
+		$search = isset( $_GET['osms_search'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['osms_search'] ) ) : '';
 		return trim( $search );
 	}
 
 	private static function get_min_size_mb(): int {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$raw = isset( $_GET['hma_min_mb'] ) ? absint( wp_unslash( (string) $_GET['hma_min_mb'] ) ) : 0;
+		$raw = isset( $_GET['osms_min_mb'] ) ? absint( wp_unslash( (string) $_GET['osms_min_mb'] ) ) : 0;
 		return (int) ( floor( $raw / 5 ) * 5 );
 	}
 
 	private static function get_sort_column(): string {
 		$allowed = array( 'size_bytes', 'title', 'mime_type', 'path' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$sort = isset( $_GET['hma_sort'] ) ? sanitize_key( wp_unslash( (string) $_GET['hma_sort'] ) ) : 'size_bytes';
+		$sort = isset( $_GET['osms_sort'] ) ? sanitize_key( wp_unslash( (string) $_GET['osms_sort'] ) ) : 'size_bytes';
 		return in_array( $sort, $allowed, true ) ? $sort : 'size_bytes';
 	}
 
 	private static function get_sort_order(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$order = isset( $_GET['hma_order'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_GET['hma_order'] ) ) ) : 'DESC';
+		$order = isset( $_GET['osms_order'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_GET['osms_order'] ) ) ) : 'DESC';
 		return in_array( $order, array( 'ASC', 'DESC' ), true ) ? $order : 'DESC';
 	}
 
@@ -442,10 +442,10 @@ final class Plugin {
 		$next_order = ( $current_sort === $column && 'ASC' === $current_order ) ? 'DESC' : 'ASC';
 		$args = array(
 			'page' => self::PAGE_SLUG,
-			'hma_sort' => $column,
-			'hma_order' => $next_order,
-			'hma_search' => $search,
-			'hma_min_mb' => $min_size_mb,
+			'osms_sort' => $column,
+			'osms_order' => $next_order,
+			'osms_search' => $search,
+			'osms_min_mb' => $min_size_mb,
 		);
 		$url = add_query_arg( $args, admin_url( 'upload.php' ) );
 
@@ -464,30 +464,30 @@ final class Plugin {
 
 		$base_args = array(
 			'page' => self::PAGE_SLUG,
-			'hma_search' => $search,
-			'hma_min_mb' => $min_size_mb,
-			'hma_sort' => $sort,
-			'hma_order' => $order,
+			'osms_search' => $search,
+			'osms_min_mb' => $min_size_mb,
+			'osms_sort' => $sort,
+			'osms_order' => $order,
 		);
 
 		echo '<div class="tablenav"><div class="tablenav-pages">';
 		echo esc_html(
 			sprintf(
 				/* translators: 1: current page, 2: total pages */
-				__( 'Page %1$d of %2$d', 'huge-media-attachments' ),
+				__( 'Page %1$d of %2$d', 'octosize-media-scanner' ),
 				$current_page,
 				$total_pages
 			)
 		) . ' ';
 
 		if ( $current_page > 1 ) {
-			$prev_url = add_query_arg( array_merge( $base_args, array( 'hma_paged' => $current_page - 1 ) ), admin_url( 'upload.php' ) );
-			echo '<a class="button" href="' . esc_url( $prev_url ) . '">' . esc_html__( 'Previous', 'huge-media-attachments' ) . '</a> ';
+			$prev_url = add_query_arg( array_merge( $base_args, array( 'osms_paged' => $current_page - 1 ) ), admin_url( 'upload.php' ) );
+			echo '<a class="button" href="' . esc_url( $prev_url ) . '">' . esc_html__( 'Previous', 'octosize-media-scanner' ) . '</a> ';
 		}
 
 		if ( $current_page < $total_pages ) {
-			$next_url = add_query_arg( array_merge( $base_args, array( 'hma_paged' => $current_page + 1 ) ), admin_url( 'upload.php' ) );
-			echo '<a class="button" href="' . esc_url( $next_url ) . '">' . esc_html__( 'Next', 'huge-media-attachments' ) . '</a>';
+			$next_url = add_query_arg( array_merge( $base_args, array( 'osms_paged' => $current_page + 1 ) ), admin_url( 'upload.php' ) );
+			echo '<a class="button" href="' . esc_url( $next_url ) . '">' . esc_html__( 'Next', 'octosize-media-scanner' ) . '</a>';
 		}
 
 		echo '</div></div>';
