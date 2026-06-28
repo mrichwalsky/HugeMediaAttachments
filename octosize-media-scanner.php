@@ -16,23 +16,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OCTOSIZE_MEDIA_SCANNER_VERSION', '0.2.0' );
-define( 'OCTOSIZE_MEDIA_SCANNER_PLUGIN_FILE', __FILE__ );
-define( 'OCTOSIZE_MEDIA_SCANNER_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'OCTOMESC_VERSION', '0.2.0' );
+define( 'OCTOMESC_PLUGIN_FILE', __FILE__ );
+define( 'OCTOMESC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
-require_once OCTOSIZE_MEDIA_SCANNER_PLUGIN_DIR . 'includes/class-hma-scanner.php';
-require_once OCTOSIZE_MEDIA_SCANNER_PLUGIN_DIR . 'includes/class-hma-plugin.php';
+require_once OCTOMESC_PLUGIN_DIR . 'includes/class-octomesc-scanner.php';
+require_once OCTOMESC_PLUGIN_DIR . 'includes/class-octomesc-plugin.php';
 
 register_deactivation_hook(
-	OCTOSIZE_MEDIA_SCANNER_PLUGIN_FILE,
+	OCTOMESC_PLUGIN_FILE,
 	static function (): void {
-		HugeMediaAttachments\Plugin::deactivate();
+		GasMark8\OctoSizeMediaScanner\OctoMescPlugin::deactivate();
 	}
 );
 
 add_action(
 	'plugins_loaded',
 	static function (): void {
-		HugeMediaAttachments\Plugin::init();
+		GasMark8\OctoSizeMediaScanner\OctoMescPlugin::init();
 	}
 );

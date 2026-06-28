@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace HugeMediaAttachments;
+namespace GasMark8\OctoSizeMediaScanner;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Plugin {
+final class OctoMescPlugin {
 	private const PAGE_SLUG = 'octosize-media-scanner';
-	private const RESCAN_ACTION = 'osms_rescan_now';
-	private const RESCAN_NONCE = 'osms_rescan_nonce';
-	private const SETTINGS_ACTION = 'osms_save_settings';
-	private const SETTINGS_NONCE = 'osms_settings_nonce';
-	private const SETTINGS_OPTION = 'osms_settings';
-	private const CRON_HOOK = 'osms_nightly_scan';
+	private const RESCAN_ACTION = 'octomesc_rescan_now';
+	private const RESCAN_NONCE = 'octomesc_rescan_nonce';
+	private const SETTINGS_ACTION = 'octomesc_save_settings';
+	private const SETTINGS_NONCE = 'octomesc_settings_nonce';
+	private const SETTINGS_OPTION = 'octomesc_settings';
+	private const CRON_HOOK = 'octomesc_nightly_scan';
 	private const PER_PAGE = 50;
 
 	public static function init(): void {
@@ -30,12 +30,12 @@ final class Plugin {
 	}
 
 	public static function deactivate(): void {
-		Scanner::clear_cache();
+		OctoMescScanner::clear_cache();
 		wp_clear_scheduled_hook( self::CRON_HOOK );
 	}
 
 	public static function clear_cache(): void {
-		Scanner::clear_cache();
+		OctoMescScanner::clear_cache();
 	}
 
 	/**
@@ -83,7 +83,7 @@ final class Plugin {
 			$force_refresh = true;
 		}
 
-		$payload = Scanner::get_results( $force_refresh );
+		$payload = OctoMescScanner::get_results( $force_refresh );
 		$rows = isset( $payload['rows'] ) && is_array( $payload['rows'] ) ? $payload['rows'] : array();
 		$last_scan = isset( $payload['scanned_at'] ) ? (int) $payload['scanned_at'] : 0;
 		$is_stale = ! empty( $payload['stale'] );
@@ -117,7 +117,7 @@ final class Plugin {
 			<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
 				<form method="post" action="" style="margin:0;">
 					<?php wp_nonce_field( self::RESCAN_ACTION, self::RESCAN_NONCE ); ?>
-					<input type="hidden" name="osms_action" value="rescan" />
+					<input type="hidden" name="octomesc_action" value="rescan" />
 					<?php submit_button( esc_html__( 'Rescan Now', 'octosize-media-scanner' ), 'secondary', 'submit', false ); ?>
 				</form>
 				<?php if ( $last_scan > 0 ) : ?>
@@ -137,10 +137,10 @@ final class Plugin {
 
 			<form method="get" action="" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>" />
-				<label for="osms_search"><?php echo esc_html__( 'Search', 'octosize-media-scanner' ); ?></label>
-				<input type="search" id="osms_search" name="osms_search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php echo esc_attr__( 'Filename, title, or type', 'octosize-media-scanner' ); ?>" />
-				<label for="osms_min_mb"><?php echo esc_html__( 'Min size', 'octosize-media-scanner' ); ?></label>
-				<select id="osms_min_mb" name="osms_min_mb">
+				<label for="octomesc_search"><?php echo esc_html__( 'Search', 'octosize-media-scanner' ); ?></label>
+				<input type="search" id="octomesc_search" name="octomesc_search" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php echo esc_attr__( 'Filename, title, or type', 'octosize-media-scanner' ); ?>" />
+				<label for="octomesc_min_mb"><?php echo esc_html__( 'Min size', 'octosize-media-scanner' ); ?></label>
+				<select id="octomesc_min_mb" name="octomesc_min_mb">
 					<?php foreach ( self::get_size_filter_options( $max_filter_mb ) as $option_mb ) : ?>
 						<option value="<?php echo esc_attr( (string) $option_mb ); ?>" <?php selected( $min_size_mb, $option_mb ); ?>>
 							<?php
@@ -155,8 +155,8 @@ final class Plugin {
 						</option>
 					<?php endforeach; ?>
 				</select>
-				<input type="hidden" name="osms_sort" value="<?php echo esc_attr( $sort ); ?>" />
-				<input type="hidden" name="osms_order" value="<?php echo esc_attr( $order ); ?>" />
+				<input type="hidden" name="octomesc_sort" value="<?php echo esc_attr( $sort ); ?>" />
+				<input type="hidden" name="octomesc_order" value="<?php echo esc_attr( $order ); ?>" />
 				<?php submit_button( esc_html__( 'Apply Filters', 'octosize-media-scanner' ), 'secondary', '', false ); ?>
 			</form>
 
@@ -215,14 +215,14 @@ final class Plugin {
 			<p><?php echo esc_html__( 'Enable a nightly WP-Cron scan to keep results fresh. Cache lifetime switches to 24 hours when enabled.', 'octosize-media-scanner' ); ?></p>
 			<form method="post" action="">
 				<?php wp_nonce_field( self::SETTINGS_ACTION, self::SETTINGS_NONCE ); ?>
-				<input type="hidden" name="osms_action" value="save_settings" />
+				<input type="hidden" name="octomesc_action" value="save_settings" />
 				<label>
-					<input type="checkbox" name="osms_nightly_enabled" value="1" <?php checked( ! empty( $settings['nightly_enabled'] ) ); ?> />
+					<input type="checkbox" name="octomesc_nightly_enabled" value="1" <?php checked( ! empty( $settings['nightly_enabled'] ) ); ?> />
 					<?php echo esc_html__( 'Enable nightly scan', 'octosize-media-scanner' ); ?>
 				</label>
 				<p>
-					<label for="osms_nightly_hour"><?php echo esc_html__( 'Scan hour (site local time)', 'octosize-media-scanner' ); ?></label>
-					<select id="osms_nightly_hour" name="osms_nightly_hour">
+					<label for="octomesc_nightly_hour"><?php echo esc_html__( 'Scan hour (site local time)', 'octosize-media-scanner' ); ?></label>
+					<select id="octomesc_nightly_hour" name="octomesc_nightly_hour">
 						<?php for ( $hour = 0; $hour < 24; $hour++ ) : ?>
 							<option value="<?php echo esc_attr( (string) $hour ); ?>" <?php selected( (int) $settings['nightly_hour'], $hour ); ?>>
 								<?php echo esc_html( sprintf( '%02d:00', $hour ) ); ?>
@@ -242,7 +242,7 @@ final class Plugin {
 	}
 
 	public static function run_nightly_scan(): void {
-		Scanner::get_results( true );
+		OctoMescScanner::get_results( true );
 	}
 
 	private static function handle_rescan_request(): bool {
@@ -250,7 +250,7 @@ final class Plugin {
 		if ( 'POST' !== $request_method ) {
 			return false;
 		}
-		$action = isset( $_POST['osms_action'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['osms_action'] ) ) : '';
+		$action = isset( $_POST['octomesc_action'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['octomesc_action'] ) ) : '';
 		if ( 'rescan' !== $action ) {
 			return false;
 		}
@@ -266,7 +266,7 @@ final class Plugin {
 		if ( 'POST' !== $request_method ) {
 			return false;
 		}
-		$action = isset( $_POST['osms_action'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['osms_action'] ) ) : '';
+		$action = isset( $_POST['octomesc_action'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['octomesc_action'] ) ) : '';
 		if ( 'save_settings' !== $action ) {
 			return false;
 		}
@@ -278,9 +278,9 @@ final class Plugin {
 			return false;
 		}
 
-		$enabled_raw = isset( $_POST['osms_nightly_enabled'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['osms_nightly_enabled'] ) ) : '';
+		$enabled_raw = isset( $_POST['octomesc_nightly_enabled'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['octomesc_nightly_enabled'] ) ) : '';
 		$enabled = '1' === $enabled_raw;
-		$hour = isset( $_POST['osms_nightly_hour'] ) ? absint( wp_unslash( (string) $_POST['osms_nightly_hour'] ) ) : 2;
+		$hour = isset( $_POST['octomesc_nightly_hour'] ) ? absint( wp_unslash( (string) $_POST['octomesc_nightly_hour'] ) ) : 2;
 		$hour = max( 0, min( 23, $hour ) );
 
 		update_option(
@@ -292,7 +292,7 @@ final class Plugin {
 		);
 
 		self::maybe_sync_cron_schedule( true );
-		Scanner::clear_cache();
+		OctoMescScanner::clear_cache();
 		return true;
 	}
 
@@ -331,32 +331,32 @@ final class Plugin {
 
 	private static function get_current_page(): int {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$page = isset( $_GET['osms_paged'] ) ? absint( wp_unslash( (string) $_GET['osms_paged'] ) ) : 1;
+		$page = isset( $_GET['octomesc_paged'] ) ? absint( wp_unslash( (string) $_GET['octomesc_paged'] ) ) : 1;
 		return max( 1, $page );
 	}
 
 	private static function get_search_term(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$search = isset( $_GET['osms_search'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['osms_search'] ) ) : '';
+		$search = isset( $_GET['octomesc_search'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['octomesc_search'] ) ) : '';
 		return trim( $search );
 	}
 
 	private static function get_min_size_mb(): int {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$raw = isset( $_GET['osms_min_mb'] ) ? absint( wp_unslash( (string) $_GET['osms_min_mb'] ) ) : 0;
+		$raw = isset( $_GET['octomesc_min_mb'] ) ? absint( wp_unslash( (string) $_GET['octomesc_min_mb'] ) ) : 0;
 		return (int) ( floor( $raw / 5 ) * 5 );
 	}
 
 	private static function get_sort_column(): string {
 		$allowed = array( 'size_bytes', 'title', 'mime_type', 'path' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$sort = isset( $_GET['osms_sort'] ) ? sanitize_key( wp_unslash( (string) $_GET['osms_sort'] ) ) : 'size_bytes';
+		$sort = isset( $_GET['octomesc_sort'] ) ? sanitize_key( wp_unslash( (string) $_GET['octomesc_sort'] ) ) : 'size_bytes';
 		return in_array( $sort, $allowed, true ) ? $sort : 'size_bytes';
 	}
 
 	private static function get_sort_order(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter parameter.
-		$order = isset( $_GET['osms_order'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_GET['osms_order'] ) ) ) : 'DESC';
+		$order = isset( $_GET['octomesc_order'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_GET['octomesc_order'] ) ) ) : 'DESC';
 		return in_array( $order, array( 'ASC', 'DESC' ), true ) ? $order : 'DESC';
 	}
 
@@ -442,10 +442,10 @@ final class Plugin {
 		$next_order = ( $current_sort === $column && 'ASC' === $current_order ) ? 'DESC' : 'ASC';
 		$args = array(
 			'page' => self::PAGE_SLUG,
-			'osms_sort' => $column,
-			'osms_order' => $next_order,
-			'osms_search' => $search,
-			'osms_min_mb' => $min_size_mb,
+			'octomesc_sort' => $column,
+			'octomesc_order' => $next_order,
+			'octomesc_search' => $search,
+			'octomesc_min_mb' => $min_size_mb,
 		);
 		$url = add_query_arg( $args, admin_url( 'upload.php' ) );
 
@@ -464,10 +464,10 @@ final class Plugin {
 
 		$base_args = array(
 			'page' => self::PAGE_SLUG,
-			'osms_search' => $search,
-			'osms_min_mb' => $min_size_mb,
-			'osms_sort' => $sort,
-			'osms_order' => $order,
+			'octomesc_search' => $search,
+			'octomesc_min_mb' => $min_size_mb,
+			'octomesc_sort' => $sort,
+			'octomesc_order' => $order,
 		);
 
 		echo '<div class="tablenav"><div class="tablenav-pages">';
@@ -481,12 +481,12 @@ final class Plugin {
 		) . ' ';
 
 		if ( $current_page > 1 ) {
-			$prev_url = add_query_arg( array_merge( $base_args, array( 'osms_paged' => $current_page - 1 ) ), admin_url( 'upload.php' ) );
+			$prev_url = add_query_arg( array_merge( $base_args, array( 'octomesc_paged' => $current_page - 1 ) ), admin_url( 'upload.php' ) );
 			echo '<a class="button" href="' . esc_url( $prev_url ) . '">' . esc_html__( 'Previous', 'octosize-media-scanner' ) . '</a> ';
 		}
 
 		if ( $current_page < $total_pages ) {
-			$next_url = add_query_arg( array_merge( $base_args, array( 'osms_paged' => $current_page + 1 ) ), admin_url( 'upload.php' ) );
+			$next_url = add_query_arg( array_merge( $base_args, array( 'octomesc_paged' => $current_page + 1 ) ), admin_url( 'upload.php' ) );
 			echo '<a class="button" href="' . esc_url( $next_url ) . '">' . esc_html__( 'Next', 'octosize-media-scanner' ) . '</a>';
 		}
 

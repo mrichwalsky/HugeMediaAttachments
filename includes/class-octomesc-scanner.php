@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace HugeMediaAttachments;
+namespace GasMark8\OctoSizeMediaScanner;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Scanner {
-	private const TRANSIENT_KEY = 'osms_scan_results_v1';
-	private const LOCK_KEY = 'osms_scan_lock_v1';
+final class OctoMescScanner {
+	private const TRANSIENT_KEY = 'octomesc_scan_results_v1';
+	private const LOCK_KEY = 'octomesc_scan_lock_v1';
 	private const DEFAULT_CACHE_TTL = 300;
 	private const LOCK_TTL = 120;
 
@@ -62,7 +62,7 @@ final class Scanner {
 	}
 
 	private static function get_cache_ttl(): int {
-		$settings = Plugin::get_settings();
+		$settings = OctoMescPlugin::get_settings();
 		if ( ! empty( $settings['nightly_enabled'] ) ) {
 			return DAY_IN_SECONDS;
 		}
